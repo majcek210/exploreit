@@ -13,10 +13,14 @@ import static org.lwjgl.glfw.GLFW.*;
 
 public class Game implements GameLogic {
     private Engine engine;
+    private GameMap gameMap;
     private Scene scene;
+
 
     private Mesh dirt, pickaxe, rocks, lamp;
     private Texture dirtTexture, pickaxeTexture, lampTexture, rocksTexture;
+
+    private Player player;
 
 
     private float time;
@@ -24,7 +28,10 @@ public class Game implements GameLogic {
 
     public void init(Engine engine) {
         this.engine = engine;
-        this.scene = new GameMap(engine.getScene()).getScene();
+        this.gameMap = new GameMap(engine.getScene());
+
+        this.scene = gameMap.getScene();
+        this.player = new Player(engine, gameMap.getcollisionsManager());
 
         //entities;
         dirt = Primitives.cube();
@@ -37,18 +44,9 @@ public class Game implements GameLogic {
     }
 
     public void input(Input input, float dt) {
-        Camera camera = scene.getCamera();
 
-        float speed = 4f * dt;
-        float forward = 0, right = 0, up = 0;
-        if (input.isDown(GLFW_KEY_W)) forward += speed;
-        if (input.isDown(GLFW_KEY_S)) forward -= speed;
-        if (input.isDown(GLFW_KEY_D)) right += speed;
-        if (input.isDown(GLFW_KEY_A)) right -= speed;
-        if (input.isDown(GLFW_KEY_SPACE)) up += speed;
-        if (input.isDown(GLFW_KEY_LEFT_SHIFT)) up -= speed;
-        camera.move(forward, right, up);
-        camera.rotate(input.mouseDX() * 0.002f, input.mouseDY() * 0.002f);
+
+        player.proccessMovement(input, dt);
 
         if (input.isDown(GLFW_KEY_ESCAPE)) engine.stop();
     }
