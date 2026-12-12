@@ -7,12 +7,7 @@ import engine.graphics.Camera;
 import engine.graphics.Mesh;
 import engine.graphics.Primitives;
 import engine.graphics.Texture;
-import engine.io.ObjLoader;
-import engine.scene.Entity;
 import engine.scene.Scene;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.lwjgl.glfw.GLFW.*;
 
@@ -29,16 +24,15 @@ public class Game implements GameLogic {
 
     public void init(Engine engine) {
         this.engine = engine;
-        this.scene = engine.getScene();
+        this.scene = new GameMap(engine.getScene()).getScene();
 
         //entities;
         dirt = Primitives.cube();
 
-        pickaxe = ObjLoader.load("assets/models/pickaxe.obj");
-        pickaxeTexture = new Texture("assets/textures/pickaxe.png");
-        pickaxeEntity = new Entity(pickaxe, pickaxeTexture);
+        GameEntity pickaxe = new GameEntity("pickaxe", "assets/models/pickaxe.obj", "assets/textures/pickaxe.png");
 
-
+        pickaxe.getEntity().pos.set(0,0, -2);
+        scene.add(pickaxe.getEntity());
 
     }
 
