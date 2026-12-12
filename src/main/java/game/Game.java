@@ -20,6 +20,9 @@ public class Game implements GameLogic {
     private Engine engine;
     private Scene scene;
 
+    private Mesh dirt, pickaxe, rocks, lamp;
+    private Texture dirtTexture, pickaxeTexture, lampTexture, rocksTexture;
+
 
     private float time;
 
@@ -27,6 +30,16 @@ public class Game implements GameLogic {
     public void init(Engine engine) {
         this.engine = engine;
         this.scene = engine.getScene();
+
+        //entities;
+        dirt = Primitives.cube();
+
+        pickaxe = ObjLoader.load("assets/models/pickaxe.obj");
+        pickaxeTexture = new Texture("assets/textures/pickaxe.png");
+        pickaxeEntity = new Entity(pickaxe, pickaxeTexture);
+
+
+
     }
 
     public void input(Input input, float dt) {
