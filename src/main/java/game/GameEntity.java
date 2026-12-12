@@ -15,6 +15,8 @@ public class GameEntity {
     private final Texture texture;
     private final Entity entity;
 
+    private Hitbox localHitbox;
+
 
     public GameEntity (String name, String meshPath, String texturePath) {
         this.name = name;
@@ -25,8 +27,6 @@ public class GameEntity {
         this.texture = new Texture(texturePath);
 
         this.entity = new Entity(mesh, texture);
-
-
     }
 
     public String getName() { return name; }
@@ -37,6 +37,15 @@ public class GameEntity {
     public Texture getTexture() { return texture; }
     public Mesh getMesh() { return mesh; }
     public Entity getEntity() { return entity; }
+
+    public void setHitbox(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+        localHitbox = new Hitbox(minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    public Hitbox getWorldHitbox() {
+        if (localHitbox == null) return null;
+        return localHitbox.toWorld(entity.pos, entity.scale);
+    }
 
 
 }
