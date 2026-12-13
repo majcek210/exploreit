@@ -21,6 +21,8 @@ public class Player {
     private static final float MAX_FALL = 40f;
     private float velY = 0f;
 
+    private static final float MAX_Y = -250f;
+
     private final float DOUBLE_TAP_TIME = 0.3f;
     private final float MAX_STEP = 0.05f;
 
@@ -112,6 +114,12 @@ public class Player {
         for (int i = 0; i < slices; i++) {
             if (canStandAt(p.x, p.y + s, p.z)) {
                 p.y += s;
+                if (p.y < MAX_Y) {
+                    p.x = 0;
+                    p.z = 0;
+                    p.y = 10;
+
+                }
             } else {
                 if (s < 0) onGround = true;
                 velY = 0f;
