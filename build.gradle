@@ -36,3 +36,27 @@ application {
     // macOS only:
     // applicationDefaultJvmArgs = ['-XstartOnFirstThread']
 }
+
+// Native libraries the released jar ships with, so one file runs on Windows and Linux
+dependencies {
+    ['natives-windows', 'natives-linux'].each { n ->
+        runtimeOnly "org.lwjgl:lwjgl::$n"
+        runtimeOnly "org.lwjgl:lwjgl-glfw::$n"
+        runtimeOnly "org.lwjgl:lwjgl-opengl::$n"
+        runtimeOnly "org.lwjgl:lwjgl-stb::$n"
+    }
+}
+
+// Single jar with the game and all dependencies: ./gradlew fatJar
+tasks.register('fatJar', Jar) {
+    group = 'build'
+    archiveFileName = 'exploreit.jar'
+    manifest {
+        attributes 'Main-Class': application.mainClass.get()
+    }
+    from sourceSets.main.output
+    dependsOn configurations.runtimeClasspath
+    from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', '**/module-info.class'
+}
