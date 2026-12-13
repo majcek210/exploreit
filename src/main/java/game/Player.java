@@ -22,7 +22,6 @@ public class Player {
     private float velY = 0f;
 
     private static final float MAX_Y = -250f;
-
     private final float DOUBLE_TAP_TIME = 0.3f;
     private final float MAX_STEP = 0.05f;
 

@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: # manual test build, creates no release
+
+permissions:
+  contents: read
+
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+
+      # gradlew is committed without the executable bit, so call it through bash
+      - name: Build jar
+        run: bash gradlew fatJar
+
+      - name: Bundle jar with assets
+        run: |
+          mkdir -p dist/ExploreIt
+          cp build/libs/exploreit.jar dist/ExploreIt/
+          cp -r assets dist/ExploreIt/
+          cd dist && zip -r ../ExploreIt-jar.zip ExploreIt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jar
+          path: ExploreIt-jar.zip
+          if-no-files-found: error
+
+  windows:
+    needs: jar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+
+      # app-image = a folder with ExploreIt.exe and its own Java runtime
+      - name: Package exe
+        run: |
+          Expand-Archive ExploreIt-jar.zip -DestinationPath input
+          New-Item -ItemType Directory app | Out-Null
+          Copy-Item input/ExploreIt/exploreit.jar app/
+          jpackage --type app-image --name ExploreIt --input app --main-jar exploreit.jar --main-class game.Main --dest dist
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -Recurse input/ExploreIt/assets dist/ExploreIt/assets
+          Compress-Archive -Path dist/ExploreIt -DestinationPath ExploreIt-windows.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: ExploreIt-windows.zip
+          if-no-files-found: error
+
+  release:
+    needs: [jar, windows]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" ExploreIt-windows.zip ExploreIt-jar.zip
+          --repo "$GITHUB_REPOSITORY" --generate-notes
