@@ -38,7 +38,9 @@ public class Game implements GameLogic {
         dirt = Primitives.cube();
 
         GameEntity pickaxe = new GameEntity("pickaxe", "assets/models/pickaxe.obj", "assets/textures/pickaxe.png");
+        Music musicPlayer = new Music();
 
+        musicPlayer.play("assets/sound/background.wav");
         pickaxe.getEntity().pos.set(0,0, -2);
         scene.add(pickaxe.getEntity());
 
