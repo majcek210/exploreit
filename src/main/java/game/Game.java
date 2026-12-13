@@ -9,6 +9,7 @@ import engine.graphics.Primitives;
 import engine.graphics.Texture;
 import engine.scene.Scene;
 
+
 import static org.lwjgl.glfw.GLFW.*;
 
 public class Game implements GameLogic {

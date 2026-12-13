@@ -18,7 +18,7 @@ public class GameMap {
         this.scene = sceneArg;
 
         this.cube = Primitives.cube();
-        this.dirtTexture = new Texture("assets/textures/rocks.png");
+        this.dirtTexture = new Texture("assets/textures/dirt.png");
         this.collisionsManager = new CollisionsManager();
 
         //floor
